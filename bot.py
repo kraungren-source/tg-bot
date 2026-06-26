@@ -15,15 +15,15 @@ logging.basicConfig(level=logging.INFO)
 
 # --- Чтение переменных окружения (настройте их в Render) ---
 TG_BOT_TOKEN = os.getenv("TG_BOT_TOKEN")
-PROXYAPI_KEY = os.getenv("PROXYAPI_KEY")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
 if not TG_BOT_TOKEN or not PROXYAPI_KEY:
     raise ValueError("Не заданы TG_BOT_TOKEN или PROXYAPI_KEY в переменных окружения")
 
 # --- Конфигурация ---
-PROXYAPI_BASE_URL = "https://openai.api.proxyapi.ru/v1"
-DEFAULT_MODEL = "anthropic/claude-sonnet-4-5"
-IMAGE_MODEL = "openai/gpt-image-1.5"
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+DEFAULT_MODEL = "google/gemini-2.5-flash"
+IMAGE_MODEL = "stabilityai/stable-diffusion-xl"  # если используете изображения
 MAX_HISTORY_CHARS = 50000
 MAX_MESSAGE_LENGTH = 4096
 
@@ -31,8 +31,12 @@ MAX_MESSAGE_LENGTH = 4096
 bot = Bot(token=TG_BOT_TOKEN)
 dp = Dispatcher()
 client = AsyncOpenAI(
-    api_key=PROXYAPI_KEY,
-    base_url=PROXYAPI_BASE_URL,
+    api_key=os.getenv("OPENROUTER_API_KEY"),   # новый ключ
+    base_url="https://openrouter.ai/api/v1",  # новый эндпоинт
+    default_headers={
+        "HTTP-Referer": "https://t.me/itsnewpola_bot",  # можно указать ваш домен
+        "X-Title": "Удобный ИИ бот",               # название бота
+    }
 )
 
 # --- Хранилище истории (в памяти) ---
