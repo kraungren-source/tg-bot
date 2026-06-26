@@ -1,3 +1,4 @@
 aiogram
-aiohttp
 openai
+boto3
+aiohttp
