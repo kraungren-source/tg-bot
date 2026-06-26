@@ -88,7 +88,7 @@ async def handle_text(message: types.Message):
 # --- Обработчик для команды /image (заглушка, если не настроена генерация) ---
 @dp.message(Command("image"))
 async def cmd_image(message: types.Message, command: CommandObject):
-    await message.answer("⚠️ Какое тебе фото? Иди спи!")
+    await message.answer("⚠️ Какое тебе фото? Иди спи! P.S. У меня нет денег(")
 
 # --- Запуск бота ---
 async def main():
