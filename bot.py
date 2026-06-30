@@ -88,8 +88,30 @@ async def handle_text(message: types.Message):
 # --- Обработчик для команды /image (заглушка, если не настроена генерация) ---
 @dp.message(Command("image"))
 async def cmd_image(message: types.Message, command: CommandObject):
-    await message.answer("⚠️ Какое тебе фото? Иди спи! P.S. У меня нет денег(")
+    prompt = command.args
+    if not prompt:
+        await message.answer("Что сделать?: /image <описание>", parse_mode=ParseMode.HTML)
+        return
 
+    # Сообщаем, что начали генерацию
+    await message.answer("🎨 Делаю ветер, подожди...")
+
+    try:
+        # Используем модель Stable Diffusion XL через OpenRouter
+        response = await client.images.generate(
+            model="stabilityai/stable-diffusion-xl",  # или "openai/dall-e-3"
+            prompt=prompt,
+            n=1,
+            size="1024x1024",  # доступно: 256x256, 512x512, 1024x1024
+        )
+        image_url = response.data[0].url
+        if image_url:
+            await message.answer_photo(image_url, caption="Вот держи фото!")
+        else:
+            await message.answer("Нету ручек - нет конфеток. Что то не генерирует(.")
+    except Exception as e:
+        logging.error(f"Image generation error: {e}")
+        await message.answer(f"Ошибка генерации, что ты натворил?: {str(e)}")
 # --- Запуск бота ---
 async def main():
     await dp.start_polling(bot)
